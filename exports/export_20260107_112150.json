@@ -1,0 +1,112 @@
+[
+  {
+    "job_offer_id": 4,
+    "title": "Machine Learning Engineer",
+    "domain": "Data",
+    "location": "Lyon",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 0,
+    "pending": 50,
+    "avg_cv_score": 73.0
+  },
+  {
+    "job_offer_id": 10,
+    "title": "AI Engineer",
+    "domain": "Data",
+    "location": "Paris",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 50,
+    "pending": 0,
+    "avg_cv_score": 79.0
+  },
+  {
+    "job_offer_id": 6,
+    "title": "DevOps Engineer",
+    "domain": "DevOps",
+    "location": "Paris",
+    "total_candidates": 50,
+    "accepted": 50,
+    "rejected": 0,
+    "pending": 0,
+    "avg_cv_score": 75.0
+  },
+  {
+    "job_offer_id": 2,
+    "title": "Data Scientist",
+    "domain": "Data",
+    "location": "Lyon",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 50,
+    "pending": 0,
+    "avg_cv_score": 71.0
+  },
+  {
+    "job_offer_id": 9,
+    "title": "UI/UX Designer",
+    "domain": "Design",
+    "location": "Lyon",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 0,
+    "pending": 50,
+    "avg_cv_score": 78.0
+  },
+  {
+    "job_offer_id": 7,
+    "title": "Cloud Architect",
+    "domain": "Cloud",
+    "location": "Paris",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 50,
+    "pending": 0,
+    "avg_cv_score": 76.0
+  },
+  {
+    "job_offer_id": 3,
+    "title": "Lead Software Engineer",
+    "domain": "Software Engineering",
+    "location": "Paris",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 0,
+    "pending": 50,
+    "avg_cv_score": 72.0
+  },
+  {
+    "job_offer_id": 1,
+    "title": "Senior Python Developer",
+    "domain": "Software Engineering",
+    "location": "Paris",
+    "total_candidates": 50,
+    "accepted": 50,
+    "rejected": 0,
+    "pending": 0,
+    "avg_cv_score": 70.0
+  },
+  {
+    "job_offer_id": 5,
+    "title": "Full Stack Developer",
+    "domain": "Software Engineering",
+    "location": "Toulouse",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 50,
+    "pending": 0,
+    "avg_cv_score": 74.0
+  },
+  {
+    "job_offer_id": 8,
+    "title": "Product Manager",
+    "domain": "Management",
+    "location": "Paris",
+    "total_candidates": 50,
+    "accepted": 0,
+    "rejected": 0,
+    "pending": 50,
+    "avg_cv_score": 77.0
+  }
+]

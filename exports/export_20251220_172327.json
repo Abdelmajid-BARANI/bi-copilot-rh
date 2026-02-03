@@ -1,0 +1,58 @@
+[
+  {
+    "acceptance_rate": 83.33,
+    "domain": "DevOps"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Management"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Marketing"
+  },
+  {
+    "acceptance_rate": 28.25,
+    "domain": "Software Engineering"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "RH"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Finance"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Commercial"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "R&D"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Cloud"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Design"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "IT"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Data"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Logistique"
+  },
+  {
+    "acceptance_rate": 0.0,
+    "domain": "Production"
+  }
+]

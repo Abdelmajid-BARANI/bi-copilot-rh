@@ -1,16 +1,8 @@
-# Virtual Environment
-.venv/
-venv/
-env/
-ENV/
-
-# Python cache
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-
-# Distribution / packaging
 .Python
 build/
 develop-eggs/
@@ -28,21 +20,12 @@ wheels/
 .installed.cfg
 *.egg
 
-# PyInstaller
-*.manifest
-*.spec
-
-# Jupyter Notebook
-.ipynb_checkpoints
-*.ipynb
-
-# pyenv
-.python-version
-
-# Environments
-.env
-.env.local
-.env.*.local
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
 
 # IDE
 .vscode/
@@ -50,31 +33,43 @@ wheels/
 *.swp
 *.swo
 *~
-.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.*.local
 
 # Database
 *.db
 *.sqlite
 *.sqlite3
-bi_copilot_history.db
 
-# Cache & Temporary files
+# Cache
 .cache/
 *.cache
 .pytest_cache/
-.coverage
-htmlcov/
 
-# Project specific
-/exports/*
-!.gitkeep
-dbt/logs/
-dbt/target/
+# Logs
+*.log
+logs/
+
+# Exports (optionnel - décommenter si vous voulez les exclure)
+# exports/
+
+# DBT
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
 
 # OS
-Thumbs.db
 .DS_Store
+Thumbs.db
+desktop.ini
 
-# Node (if using)
-node_modules/
-npm-debug.log
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Coverage
+.coverage
+htmlcov/
