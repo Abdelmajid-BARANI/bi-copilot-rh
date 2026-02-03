@@ -1,0 +1,439 @@
+# 📚 GLOSSAIRE MÉTIER RH - HR Business Glossary
+# Version: 3.0
+# Date: Décembre 2025
+# Objectif: Standardiser les définitions métier pour le SQL Assistant avec RAG
+
+glossary:
+  # ============================================================================
+  # KPI FONDAMENTAUX
+  # ============================================================================
+  
+  - id: kpi_acceptance_rate
+    term: "Taux d'acceptation"
+    aliases: ["acceptance rate", "taux d'acceptation", "acceptance ratio"]
+    category: "KPI Recrutement"
+    definition: |
+      Pourcentage de candidats qui acceptent une offre d'emploi parmi ceux qui l'ont reçue.
+      Cette métrique mesure l'attractivité de vos offres d'emploi et la capacité à 
+      convertir les candidats en employés.
+    formula: |
+      ACCEPTED_COUNT / TOTAL_OFFERS_SENT * 100
+      
+      WHERE:
+      - ACCEPTED_COUNT = COUNT(*) FROM fact_candidature 
+                         WHERE status = 'accepted'
+      - TOTAL_OFFERS_SENT = COUNT(DISTINCT job_offer_id) FROM fact_candidature
+    sql_mapping: |
+      SELECT 
+        ROUND(COUNT(CASE WHEN status = 'accepted' THEN 1 END)::NUMERIC / 
+              COUNT(*)::NUMERIC * 100, 2) as acceptance_rate
+      FROM fact_candidature
+      WHERE application_date_id IS NOT NULL
+    impact: |
+      - Faible taux: Revoir les conditions d'emploi, salaire, marque employeur
+      - Élevé: Excellente attractivité, capacité recrutement optimale
+    target: "80-90%"
+    last_updated: "2025-12-16"
+    owner: "RH Manager"
+
+  - id: kpi_recruitment_lead_time
+    term: "Délai de recrutement"
+    aliases: ["recruitment lead time", "time to hire", "délai d'embauche"]
+    category: "KPI Recrutement"
+    definition: |
+      Nombre de jours entre la création d'une offre d'emploi et l'acceptation finale
+      d'un candidat. C'est un indicateur clé de l'efficacité du processus de recrutement.
+    formula: |
+      AVERAGE(DECISION_DATE - APPLICATION_DATE) in DAYS
+      
+      WHERE:
+      - DECISION_DATE: Date of 'accepted' status
+      - APPLICATION_DATE: Date candidature was posted
+    sql_mapping: |
+      SELECT 
+        ROUND(AVG(
+          CASE 
+            WHEN dd.date_key IS NOT NULL AND ad.date_key IS NOT NULL
+            THEN (dd.date_key - ad.date_key)
+            ELSE NULL 
+          END
+        ), 1) as avg_recruitment_days
+      FROM fact_candidature fc
+      LEFT JOIN dim_time ad ON fc.application_date_id = ad.date_key
+      LEFT JOIN dim_time dd ON fc.decision_date_id = dd.date_key
+      WHERE fc.status = 'accepted'
+    impact: |
+      - Délai court (<15j): Processus efficace, perte mineure de candidats
+      - Délai long (>30j): Risque d'acceptation ailleurs, réviser processus
+    target: "15-20 jours"
+    last_updated: "2025-12-16"
+    owner: "RH Manager"
+
+  - id: kpi_recruitment_success_rate
+    term: "Taux de recrutement"
+    aliases: ["recruitment rate", "hiring rate", "taux d'embauche"]
+    category: "KPI Recrutement"
+    definition: |
+      Pourcentage de candidatures qui aboutissent à un contrat signé (accepted).
+      Mesure la convertibilité du pipeline de recrutement.
+    formula: |
+      ACCEPTED_COUNT / TOTAL_APPLICATIONS * 100
+      
+      WHERE:
+      - ACCEPTED_COUNT: Candidatures avec statut 'accepted'
+      - TOTAL_APPLICATIONS: Toutes les candidatures
+    sql_mapping: |
+      SELECT 
+        ROUND(COUNT(CASE WHEN status = 'accepted' THEN 1 END)::NUMERIC / 
+              COUNT(*)::NUMERIC * 100, 2) as recruitment_success_rate
+      FROM fact_candidature
+      WHERE application_date_id IS NOT NULL
+    impact: |
+      - Taux < 5%: Pipeline inefficace, améliorer sourcing ou screening
+      - Taux > 10%: Efficacité excellente
+    target: "8-12%"
+    last_updated: "2025-12-16"
+    owner: "RH Manager"
+
+  - id: kpi_top_skills
+    term: "Compétence dominante"
+    aliases: ["top skill", "most demanded skill", "compétence requise", "top 5 compétences", "top compétences", "compétences les plus demandées", "skills demandés"]
+    category: "KPI Compétences"
+    definition: |
+      Les compétences les plus demandées parmi tous les candidats.
+      Basé sur l'analyse des skills déclarés dans dim_candidate.
+    formula: |
+      COUNT(skill) GROUP BY skill ORDER BY count DESC
+    sql_mapping: |
+      SELECT * FROM v_kpi_top_skills_demanded ORDER BY demand_count DESC LIMIT 10
+    sql_example: |
+      -- Utiliser la vue KPI existante:
+      SELECT * FROM v_kpi_top_skills_demanded ORDER BY demand_count DESC LIMIT 5
+      
+      -- Ou requête directe:
+      SELECT 
+        trim(skill) as competence,
+        COUNT(*) as demande
+      FROM dim_candidate,
+           unnest(string_to_array(skills, ',')) as skill
+      WHERE skills IS NOT NULL
+      GROUP BY trim(skill)
+      ORDER BY demande DESC
+      LIMIT 5
+    tables: ["dim_candidate", "v_kpi_top_skills_demanded"]
+    columns: ["skills", "skill", "demand_count"]
+    impact: |
+      - Identifier les compétences rares et critiques
+      - Prioriser la formation et le sourcing
+    target: "Top 5 compétences par domaine"
+    last_updated: "2025-12-17"
+    owner: "Talent Acquisition"
+
+  # ============================================================================
+  # CANDIDAT & ENTRETIEN
+  # ============================================================================
+
+  - id: candidate_active
+    term: "Candidat actif"
+    aliases: ["active candidate", "candidat engagé", "candidature active"]
+    category: "Candidate Management"
+    definition: |
+      Un candidat qui a soumis une candidature au cours des 90 derniers jours
+      et dont la candidature n'est pas en attente depuis >30 jours.
+    formula: |
+      WHERE:
+      - application_date >= TODAY() - INTERVAL '90 days'
+      - status NOT IN ('rejected', 'withdrawn')
+      - DATEDIFF(day, last_interaction_date, TODAY()) <= 30
+    sql_mapping: |
+      SELECT DISTINCT dc.candidate_id, dc.first_name, dc.last_name
+      FROM dim_candidate dc
+      JOIN fact_candidature fc ON dc.candidate_id = fc.candidate_id
+      WHERE fc.application_date_id >= CURRENT_DATE - INTERVAL '90 days'
+        AND fc.status NOT IN ('rejected', 'withdrawn')
+      GROUP BY dc.candidate_id, dc.first_name, dc.last_name
+      HAVING MAX(fc.created_at) >= CURRENT_DATE - INTERVAL '30 days'
+    impact: |
+      - Mesure l'engagement candidat
+      - Identifie les prospects chauds
+    target: "Croissance constante du pipeline"
+    last_updated: "2025-12-16"
+    owner: "Talent Acquisition"
+
+  - id: interview_success
+    term: "Entretien réussi"
+    aliases: ["successful interview", "entretien positif", "interview passed"]
+    category: "Interview Management"
+    definition: |
+      Un entretien où l'évaluateur a donné un avis favorable (passed) avec un score
+      de feedback >= 7/10 ET le candidat a progressé à l'étape suivante.
+    formula: |
+      WHERE:
+      - interview_result = 'passed'
+      - interviewer_feedback_score >= 7
+      - status_after_interview IN ('accepted', 'interview_next_round')
+    sql_mapping: |
+      SELECT 
+        COUNT(*) as successful_interviews,
+        ROUND(COUNT(*)::NUMERIC / 
+              (SELECT COUNT(*) FROM fact_interview)::NUMERIC * 100, 2) as success_rate
+      FROM fact_interview fi
+      WHERE fi.interview_result = 'passed'
+        AND fi.interviewer_feedback_score >= 7
+      AND EXISTS (
+        SELECT 1 FROM fact_candidature fc
+        WHERE fc.candidate_id = fi.candidate_id
+          AND fc.job_offer_id = fi.job_offer_id
+          AND fc.status IN ('accepted', 'interview')
+      )
+    impact: |
+      - Mesure la qualité du processus d'interview
+      - Identifie les bons interviewers
+    target: "> 60% d'interviews réussies"
+    last_updated: "2025-12-16"
+    owner: "Hiring Manager"
+
+  - id: interview_per_hr
+    term: "Entretiens par recruteur"
+    aliases: ["interviews per hr", "entretiens par RH", "interview load"]
+    category: "HR Performance"
+    definition: |
+      Nombre moyen d'entretiens menés par chaque recruteur (RH).
+      Mesure la charge de travail et la productivité.
+    formula: |
+      COUNT(interview_id) / COUNT(DISTINCT hr_id)
+      
+      Groupé par MONTH
+    sql_mapping: |
+      SELECT 
+        dh.hr_id,
+        dh.first_name,
+        dh.last_name,
+        EXTRACT(YEAR FROM dt.date_key) as year,
+        EXTRACT(MONTH FROM dt.date_key) as month,
+        COUNT(*) as interview_count
+      FROM fact_interview fi
+      JOIN dim_hr dh ON fi.hr_id = dh.hr_id
+      JOIN dim_time dt ON fi.interview_date_id = dt.date_key
+      WHERE dh.is_active = true
+      GROUP BY dh.hr_id, dh.first_name, dh.last_name, year, month
+      ORDER BY year DESC, month DESC, interview_count DESC
+    impact: |
+      - Balancer la charge entre recruteurs
+      - Identifier les goulots d'étranglement
+    target: "10-15 entretiens par recruteur/mois"
+    last_updated: "2025-12-16"
+    owner: "RH Manager"
+
+  # ============================================================================
+  # CV & MATCHING
+  # ============================================================================
+
+  - id: cv_match_score
+    term: "Score de correspondance CV"
+    aliases: ["cv match", "matching score", "cv match score"]
+    category: "CV Matching"
+    definition: |
+      Score calculé entre 0-100 mesurant le degré de correspondance entre le CV
+      d'un candidat et les compétences requises d'une offre d'emploi.
+      Basé sur TF-IDF, word2vec ou fuzzy matching.
+    formula: |
+      (MATCHING_SKILLS / REQUIRED_SKILLS) * 100
+      
+      WHERE:
+      - MATCHING_SKILLS: Compétences du CV trouvées dans requirements
+      - REQUIRED_SKILLS: Total compétences requises
+    sql_mapping: |
+      SELECT 
+        fc.candidate_id,
+        djo.job_offer_id,
+        fc.cv_match_score,
+        CASE 
+          WHEN fc.cv_match_score >= 80 THEN 'Excellent'
+          WHEN fc.cv_match_score >= 60 THEN 'Good'
+          WHEN fc.cv_match_score >= 40 THEN 'Fair'
+          ELSE 'Poor'
+        END as match_quality
+      FROM fact_candidature fc
+      JOIN dim_job_offer djo ON fc.job_offer_id = djo.job_offer_id
+      WHERE fc.cv_match_score IS NOT NULL
+      ORDER BY fc.cv_match_score DESC
+    impact: |
+      - Score élevé (>80): Probable succès candidat
+      - Score faible (<40): Revoir processus de sourcing
+    target: "Score moyen > 65"
+    last_updated: "2025-12-16"
+    owner: "Talent Acquisition"
+
+  - id: candidates_per_offer
+    term: "Candidats par offre"
+    aliases: ["applications per offer", "candidatures par offre"]
+    category: "Offer Analysis"
+    definition: |
+      Nombre moyen de candidatures reçues par offre d'emploi.
+      Indique l'attractivité de l'offre et la qualité du sourcing.
+    formula: |
+      COUNT(candidature_id) / COUNT(DISTINCT job_offer_id)
+    sql_mapping: |
+      SELECT 
+        djo.job_offer_id,
+        djo.job_title,
+        djo.primary_domain,
+        COUNT(*) as total_applications,
+        ROUND(COUNT(CASE WHEN fc.status = 'accepted' THEN 1 END)::NUMERIC / 
+              COUNT(*)::NUMERIC * 100, 2) as conversion_rate
+      FROM fact_candidature fc
+      JOIN dim_job_offer djo ON fc.job_offer_id = djo.job_offer_id
+      GROUP BY djo.job_offer_id, djo.job_title, djo.primary_domain
+      ORDER BY total_applications DESC
+    impact: |
+      - Faible: Offre peu attractive, améliorer description/visibilité
+      - Élevé: Offre attractive, processus efficace
+    target: "40-60 candidatures par offre"
+    last_updated: "2025-12-16"
+    owner: "Talent Acquisition"
+
+  # ============================================================================
+  # DOMAINES MÉTIER
+  # ============================================================================
+
+  - id: primary_domain
+    term: "Domaine primaire"
+    aliases: ["domain", "primary domain", "métier principal"]
+    category: "Business Domain"
+    definition: |
+      Catégorie métier de l'offre d'emploi (ex: IT, Finance, HR, Sales, Operations).
+      Utilisé pour segmenter les analyses et les KPI par secteur.
+    values:
+      - IT
+      - Finance
+      - HR
+      - Sales
+      - Operations
+      - Marketing
+      - Legal
+      - Supply Chain
+    sql_mapping: |
+      SELECT DISTINCT primary_domain
+      FROM dim_job_offer
+      WHERE is_active = true
+      ORDER BY primary_domain
+    impact: |
+      - Identifier les besoins par domaine
+      - Allouer ressources RH par secteur
+    target: "Couverture de tous les domaines"
+    last_updated: "2025-12-16"
+    owner: "Business Analyst"
+
+  - id: job_status
+    term: "Statut offre d'emploi"
+    aliases: ["job status", "offer status"]
+    category: "Job Offer Management"
+    definition: |
+      État de l'offre dans le cycle de vie:
+      - open: En cours de recrutement
+      - filled: Poste pourvu
+      - closed: Offre fermée
+      - on_hold: En attente
+    valid_values: ["open", "filled", "closed", "on_hold"]
+    sql_mapping: |
+      SELECT 
+        job_status,
+        COUNT(*) as count
+      FROM dim_job_offer
+      GROUP BY job_status
+    impact: |
+      - Analyser pipeline actif
+      - Prévoir besoins futurs
+    last_updated: "2025-12-16"
+    owner: "Hiring Manager"
+
+  # ============================================================================
+  # STATUS & WORKFLOW
+  # ============================================================================
+
+  - id: candidature_status
+    term: "Statut candidature"
+    aliases: ["application status", "candidate status"]
+    category: "Candidature Workflow"
+    definition: |
+      État de progression d'une candidature dans le processus de recrutement:
+      - applied: Candidature soumise
+      - interview: En cours d'entretien
+      - accepted: Offre acceptée - Contrat signé
+      - rejected: Candidature rejetée
+      - withdrawn: Candidat a retiré candidature
+    valid_values: ["applied", "interview", "accepted", "rejected", "withdrawn"]
+    workflow: |
+      applied → interview → accepted
+         ↘              ↘ rejected
+           ↘ withdrawn
+    sql_mapping: |
+      SELECT 
+        status,
+        COUNT(*) as count,
+        ROUND(COUNT(*)::NUMERIC / 
+              (SELECT COUNT(*) FROM fact_candidature)::NUMERIC * 100, 2) as percent
+      FROM fact_candidature
+      GROUP BY status
+      ORDER BY count DESC
+    impact: |
+      - Mesurer l'efficacité à chaque étape
+      - Identifier les goulots
+    last_updated: "2025-12-16"
+    owner: "RH Manager"
+
+# ============================================================================
+# REGLES DE VALIDATION MÉTIER
+# ============================================================================
+
+validation_rules:
+  - rule_id: "RULE_001"
+    name: "Taux d'acceptation valide"
+    description: "Le taux d'acceptation doit être entre 0% et 100%"
+    check: "acceptance_rate BETWEEN 0 AND 100"
+    severity: "ERROR"
+    
+  - rule_id: "RULE_002"
+    name: "Délai positif"
+    description: "Le délai de recrutement ne peut pas être négatif"
+    check: "recruitment_lead_time > 0"
+    severity: "ERROR"
+    
+  - rule_id: "RULE_003"
+    name: "Score CV valide"
+    description: "Le score CV doit être entre 0 et 100"
+    check: "cv_match_score BETWEEN 0 AND 100"
+    severity: "WARNING"
+    
+  - rule_id: "RULE_004"
+    name: "Interview score valide"
+    description: "Le score d'interview doit être entre 0 et 10"
+    check: "interviewer_feedback_score BETWEEN 0 AND 10"
+    severity: "ERROR"
+    
+  - rule_id: "RULE_005"
+    name: "Statut cohérent"
+    description: "Le statut candidature doit faire partie des valeurs valides"
+    check: "status IN ('applied', 'interview', 'accepted', 'rejected', 'withdrawn')"
+    severity: "ERROR"
+
+# ============================================================================
+# CONTEXTE D'UTILISATION
+# ============================================================================
+
+usage_context:
+  sql_assistant: |
+    Quand un utilisateur demande une métrique RH, consulter ce glossaire pour:
+    1. Valider que la métrique existe dans le glossaire
+    2. Récupérer la définition métier précise
+    3. Utiliser le SQL mapping fourni
+    4. Ajouter les règles de validation
+    5. Vérifier les sécurités (pas d'INSERT/DELETE)
+  
+  data_quality: |
+    Les définitions garantissent une compréhension commune des KPI.
+    Les sql_mapping assurent une génération de requêtes cohérente.
+  
+  training: |
+    Servir de documentation pour l'onboarding des nouveaux analystes RH.

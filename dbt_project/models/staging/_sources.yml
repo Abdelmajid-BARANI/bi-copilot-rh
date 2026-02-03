@@ -1,0 +1,97 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw HR data tables in PostgreSQL"
+    database: bi_rh_db
+    schema: public
+    tables:
+      - name: dim_candidate
+        description: "Candidate dimension - applicant profiles"
+        columns:
+          - name: candidate_id
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: name
+            description: "Candidate full name"
+          - name: email
+            description: "Contact email"
+          - name: experience_years
+            description: "Years of professional experience"
+          - name: skills
+            description: "Comma-separated list of skills"
+
+      - name: dim_job_offer
+        description: "Job offer dimension - open positions"
+        columns:
+          - name: job_offer_id
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: title
+            description: "Job title"
+          - name: domain
+            description: "Business domain (Data, Software Engineering, etc.)"
+          - name: salary_min
+            description: "Minimum salary offered"
+          - name: salary_max
+            description: "Maximum salary offered"
+
+      - name: dim_hr
+        description: "HR staff dimension - recruiters"
+        columns:
+          - name: hr_id
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: name
+            description: "HR staff member name"
+          - name: role
+            description: "Job role/title"
+
+      - name: dim_time
+        description: "Time dimension - calendar dates"
+        columns:
+          - name: date_key
+            description: "Primary key (YYYYMMDD format)"
+            tests:
+              - unique
+              - not_null
+          - name: full_date
+            description: "Full date value"
+
+      - name: fact_candidature
+        description: "Candidature fact - job applications"
+        columns:
+          - name: candidature_id
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: candidate_id
+            description: "Foreign key to dim_candidate"
+          - name: job_offer_id
+            description: "Foreign key to dim_job_offer"
+          - name: status
+            description: "Application status (pending, accepted, rejected)"
+          - name: cv_score
+            description: "CV evaluation score (0-100)"
+
+      - name: fact_interview
+        description: "Interview fact - interview sessions"
+        columns:
+          - name: interview_id
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: candidature_id
+            description: "Foreign key to fact_candidature"
+          - name: hr_id
+            description: "Foreign key to dim_hr (interviewer)"
+          - name: score
+            description: "Interview score (0-100)"

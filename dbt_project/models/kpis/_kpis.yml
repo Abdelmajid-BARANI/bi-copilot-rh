@@ -1,0 +1,113 @@
+version: 2
+
+models:
+  - name: kpi_candidates_per_offer
+    description: |
+      **KPI: Candidatures par Offre**
+      
+      Mesure le nombre de candidatures reçues pour chaque offre d'emploi.
+      
+      **Formule**: COUNT(candidature_id) GROUP BY job_offer_id
+      
+      **Usage**: Évaluer l'attractivité des offres et identifier les postes populaires.
+    columns:
+      - name: job_offer_id
+        description: "Identifiant unique de l'offre"
+      - name: total_candidates
+        description: "Nombre total de candidats"
+      - name: acceptance_rate
+        description: "Taux d'acceptation en pourcentage"
+
+  - name: kpi_acceptance_rejection_rate
+    description: |
+      **KPI: Taux d'Acceptation/Rejet**
+      
+      Calcule les pourcentages d'acceptation et de rejet par domaine.
+      
+      **Formule**: (Acceptées / Total) × 100
+      
+      **Usage**: Mesurer la sélectivité par domaine d'activité.
+    columns:
+      - name: domain
+        description: "Domaine d'activité"
+      - name: acceptance_rate
+        description: "Taux d'acceptation (%)"
+      - name: rejection_rate
+        description: "Taux de rejet (%)"
+
+  - name: kpi_recruitment_lead_time
+    description: |
+      **KPI: Délai de Recrutement**
+      
+      Temps moyen entre la candidature et la décision finale.
+      
+      **Formule**: AVG(decision_date - application_date)
+      
+      **Usage**: Optimiser le processus de recrutement.
+    columns:
+      - name: domain
+        description: "Domaine d'activité"
+      - name: avg_lead_time_days
+        description: "Délai moyen en jours"
+
+  - name: kpi_interviews_per_hr
+    description: |
+      **KPI: Entretiens par RH**
+      
+      Nombre d'entretiens conduits par chaque recruteur.
+      
+      **Formule**: COUNT(interview_id) GROUP BY hr_id
+      
+      **Usage**: Équilibrer la charge de travail des recruteurs.
+    columns:
+      - name: hr_id
+        description: "Identifiant du recruteur"
+      - name: total_interviews
+        description: "Nombre total d'entretiens"
+      - name: pass_rate
+        description: "Taux de réussite des candidats"
+
+  - name: kpi_top_skills_demanded
+    description: |
+      **KPI: Top Compétences Demandées**
+      
+      Compétences les plus fréquentes parmi les candidatures.
+      
+      **Formule**: COUNT par skill unnested
+      
+      **Usage**: Identifier les compétences clés du marché.
+    columns:
+      - name: skill
+        description: "Nom de la compétence"
+      - name: demand_count
+        description: "Nombre de demandes"
+      - name: rank_in_domain
+        description: "Rang dans le domaine"
+
+  - name: kpi_cv_analysis_by_domain
+    description: |
+      **KPI: Analyse CV par Domaine**
+      
+      Distribution des scores CV par domaine et statut.
+      
+      **Usage**: Évaluer la qualité des candidatures.
+    columns:
+      - name: domain
+        description: "Domaine d'activité"
+      - name: avg_score
+        description: "Score CV moyen"
+
+  - name: kpi_monthly_trends
+    description: |
+      **KPI: Tendances Mensuelles**
+      
+      Évolution mensuelle des candidatures.
+      
+      **Usage**: Identifier les patterns temporels de recrutement.
+    columns:
+      - name: application_year_month
+        description: "Année-Mois (YYYY-MM)"
+      - name: total_applications
+        description: "Total des candidatures"
+      - name: mom_change
+        description: "Variation mois sur mois"

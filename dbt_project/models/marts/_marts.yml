@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  # Dimensions
+  - name: dim_candidates
+    description: "Candidate dimension with application statistics"
+    columns:
+      - name: candidate_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: acceptance_rate
+        description: "Percentage of accepted applications"
+
+  - name: dim_job_offers
+    description: "Job offer dimension with recruitment metrics"
+    columns:
+      - name: job_offer_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_hr_staff
+    description: "HR staff dimension with interview performance"
+    columns:
+      - name: hr_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_time
+    description: "Time dimension for date analysis"
+    columns:
+      - name: date_key
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+
+  # Facts
+  - name: fact_candidatures
+    description: "Candidature fact table with full context"
+    columns:
+      - name: candidature_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: candidate_id
+        description: "Foreign key to dim_candidates"
+        tests:
+          - relationships:
+              to: ref('dim_candidates')
+              field: candidate_id
+      - name: job_offer_id
+        description: "Foreign key to dim_job_offers"
+        tests:
+          - relationships:
+              to: ref('dim_job_offers')
+              field: job_offer_id
+
+  - name: fact_interviews
+    description: "Interview fact table with full context"
+    columns:
+      - name: interview_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: hr_id
+        description: "Foreign key to dim_hr_staff"
+        tests:
+          - relationships:
+              to: ref('dim_hr_staff')
+              field: hr_id

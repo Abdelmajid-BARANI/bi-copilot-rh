@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_candidates
+    description: "Staged candidate data with derived experience levels"
+    columns:
+      - name: candidate_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: experience_level
+        description: "Derived experience level (Junior/Mid-Level/Senior/Expert)"
+        tests:
+          - accepted_values:
+              values: ['Junior', 'Mid-Level', 'Senior', 'Expert']
+
+  - name: stg_job_offers
+    description: "Staged job offers with salary analysis"
+    columns:
+      - name: job_offer_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: salary_bracket
+        description: "Salary bracket classification"
+        tests:
+          - accepted_values:
+              values: ['High', 'Medium', 'Entry']
+
+  - name: stg_hr_staff
+    description: "Staged HR staff data"
+    columns:
+      - name: hr_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_candidatures
+    description: "Staged candidature/application data"
+    columns:
+      - name: candidature_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: status
+        description: "Application status"
+        tests:
+          - accepted_values:
+              values: ['pending', 'accepted', 'rejected']
+
+  - name: stg_interviews
+    description: "Staged interview data"
+    columns:
+      - name: interview_id
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_time
+    description: "Staged time dimension"
+    columns:
+      - name: date_key
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
